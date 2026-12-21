@@ -10,6 +10,9 @@
     "serve:ssr:backoffice-dashboard": "node dist/backoffice-dashboard/server/server.mjs"
   },
   "private": true,
+  "engines": {
+    "node": "26.0.0"
+  },
   "packageManager": "npm@10.9.9",
   "dependencies": {
     "@angular/common": "^22.3.0",
