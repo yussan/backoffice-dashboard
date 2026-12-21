@@ -1,0 +1,12 @@
+<div>
+  <label [for]="id()" class="mb-1.5 block text-xs font-medium text-slate-700">
+    {{ label() }}
+    @if (required()) {
+      <span class="text-red-500" aria-hidden="true">*</span>
+    }
+  </label>
+  <ng-content />
+  @if (error(); as message) {
+    <span [id]="id() + '-error'" class="mt-1 block text-xs text-red-600">{{ message }}</span>
+  }
+</div>

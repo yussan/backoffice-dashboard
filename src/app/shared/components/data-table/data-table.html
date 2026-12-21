@@ -1,0 +1,6 @@
+<div class="overflow-x-auto">
+  <table class="w-full text-left" [attr.aria-label]="ariaLabel()" [style.min-width]="minWidth()">
+    <ng-content select="[tableHeader]"></ng-content>
+    <ng-content select="[tableBody]"></ng-content>
+  </table>
+</div>

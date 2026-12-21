@@ -1,0 +1,16 @@
+<button
+  [type]="type()"
+  [disabled]="disabled()"
+  class="inline-flex h-10 items-center justify-center rounded-md px-5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+  [class.bg-blue-600]="variant() === 'primary'"
+  [class.text-white]="variant() === 'primary'"
+  [class.hover:bg-blue-700]="variant() === 'primary'"
+  [class.focus:ring-blue-300]="variant() === 'primary'"
+  [class.border]="variant() === 'secondary'"
+  [class.border-slate-200]="variant() === 'secondary'"
+  [class.text-slate-600]="variant() === 'secondary'"
+  [class.hover:bg-slate-50]="variant() === 'secondary'"
+  [class.focus:ring-slate-200]="variant() === 'secondary'"
+>
+  <ng-content />
+</button>

@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DataTable } from '../../shared/components/data-table/data-table';
 import { employeeGroups, employees, employeeStatuses } from './employee-data';
 
 @Component({
   selector: 'app-employees-page',
-  imports: [RouterLink],
+  imports: [DataTable, RouterLink],
   templateUrl: './employees-page.html',
 })
 export class EmployeesPage {
