@@ -55,6 +55,28 @@ ng e2e
 
 Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
 
+## Tasks Completions
+
+- [x] Login page with username, password, login button, hardcoded validation, and page navigation
+- [x] Responsive web design implemented across all pages (Angular framework)
+- [x] Employee data model matching exact attributes (`username`, `firstName`, `lastName`, `email`, `birthDate`, `basicSalary`, `status`, `group`, `description`)
+- [x] Employee list page with at least 100 dummy records
+- [ ] Employee list paging with configurable page size
+- [x] Employee list sorting
+- [ ] Employee list searching with at least 2 parameters using AND logic
+- [x] Add Employee button on Employee List page navigating to Add Employee page
+- [ ] Edit and Delete dummy action buttons with colored notifications (Edit = yellow, Delete = red)
+- [x] Add Employee page with all fields mandatory (prevent save if any field is empty)
+- [x] `birthDate` datetime picker that disallows dates after today
+- [x] `email` field with email format validation
+- [x] `basicSalary` field restricted to numeric input
+- [ ] `group` dropdown with search textbox above and 10 dummy group names
+- [ ] Save and Cancel buttons on Add Employee page (Cancel returns to Employee List)
+- [x] Employee Detail page displaying formatted values (e.g. `basicSalary` as `Rp. xx.xxx,xx`)
+- [ ] OK button on Employee Detail page navigating back to Employee List while preserving previous search state
+- [ ] Upload source code to a public repository (do not include the word "mandiri")
+- [ ] Write `README.md` explaining environment and how to run the app
+
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

@@ -1,0 +1,20 @@
+@if (toastService.currentToast(); as toast) {
+  <div
+    class="toast-enter fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-4 rounded-lg px-4 py-3 text-sm text-white shadow-lg"
+    [class.bg-neutral-950]="toast.type === 'default'"
+    [class.bg-orange-600]="toast.type === 'warning'"
+    [class.bg-red-600]="toast.type === 'error'"
+    [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+    aria-atomic="true"
+  >
+    <span>{{ toast.message }}</span>
+    <button
+      type="button"
+      (click)="toastService.dismiss()"
+      class="rounded px-1 text-lg leading-none text-white/80 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/70"
+      aria-label="Dismiss notification"
+    >
+      &times;
+    </button>
+  </div>
+}

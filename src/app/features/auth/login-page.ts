@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Button } from '../../shared/components/button/button';
 import { FormField } from '../../shared/components/form-field/form-field';
 import { TextInput } from '../../shared/components/text-input/text-input';
+import { ToastService } from '../../shared/components/toast/toast.service';
 import { AuthService } from './auth.service';
 
 @Component({
@@ -15,11 +16,10 @@ export class LoginPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   protected readonly showPassword = signal(false);
   protected readonly submitted = signal(false);
-  protected readonly recoveryMessage = signal('');
-  protected readonly loginError = signal('');
 
   readonly loginForm = this.formBuilder.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3)]],
@@ -28,8 +28,6 @@ export class LoginPage {
 
   login(): void {
     this.submitted.set(true);
-    this.recoveryMessage.set('');
-    this.loginError.set('');
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -37,10 +35,11 @@ export class LoginPage {
 
     const { username, password } = this.loginForm.getRawValue();
     if (!this.authService.login(username, password)) {
-      this.loginError.set('The username or password is incorrect.');
+      this.toastService.show('The username or password is incorrect.', 'error');
       return;
     }
 
+    this.toastService.show('Welcome back!', 'default');
     void this.router.navigateByUrl('/employees');
   }
 
@@ -49,6 +48,9 @@ export class LoginPage {
   }
 
   requestPasswordReset(): void {
-    this.recoveryMessage.set('For password recovery, contact your system administrator.');
+    this.toastService.show(
+      'For password recovery, contact your system administrator.',
+      'warning',
+    );
   }
 }

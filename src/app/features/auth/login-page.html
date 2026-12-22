@@ -59,12 +59,6 @@
           <div class="flex justify-end">
             <button type="button" (click)="requestPasswordReset()" class="text-[8px] font-medium text-blue-500">Forgot password?</button>
           </div>
-          @if (recoveryMessage()) {
-            <p class="rounded-md bg-blue-50 px-2.5 py-2 text-[8px] text-blue-700" role="status">{{ recoveryMessage() }}</p>
-          }
-          @if (loginError()) {
-            <p class="rounded-md bg-red-50 px-2.5 py-2 text-[8px] text-red-700" role="alert">{{ loginError() }}</p>
-          }
           <app-button type="submit" [fullWidth]="true">Login</app-button>
           <p class="text-center text-[9px] text-slate-500">Demo admin: <span class="font-medium text-slate-700">admin / Admin&#64;123</span></p>
         </form>
