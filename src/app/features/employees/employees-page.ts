@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DataTable } from '../../shared/components/data-table/data-table';
+import { FilterSelect, FilterSelectOption } from '../../shared/components/filter-select/filter-select';
 import { AuthService } from '../auth/auth.service';
 import { employeeGroups, employees, employeeStatuses } from './employee-data';
 
@@ -8,21 +9,34 @@ type EmployeeSortOrder = 'record-asc' | 'record-desc' | 'name-asc' | 'name-desc'
 
 @Component({
   selector: 'app-employees-page',
-  imports: [DataTable, RouterLink],
+  imports: [DataTable, FilterSelect, RouterLink],
   templateUrl: './employees-page.html',
 })
 export class EmployeesPage {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly pageSize = 10;
 
-  protected readonly groups = employeeGroups;
-  protected readonly statuses = employeeStatuses;
+  protected readonly groupOptions: readonly FilterSelectOption[] = [
+    { label: 'All groups', value: '' },
+    ...employeeGroups.map((group) => ({ label: group, value: group })),
+  ];
+  protected readonly statusOptions: readonly FilterSelectOption[] = [
+    { label: 'All status', value: '' },
+    ...employeeStatuses.map((status) => ({ label: status, value: status })),
+  ];
+  protected readonly sortOptions: readonly FilterSelectOption[] = [
+    { label: 'Record: newest first', value: 'record-desc' },
+    { label: 'Record: oldest first', value: 'record-asc' },
+    { label: 'Name: A-Z', value: 'name-asc' },
+    { label: 'Name: Z-A', value: 'name-desc' },
+  ];
+  protected readonly pageSizeOptions = [5, 10, 25, 50] as const;
   protected readonly openActionMenuId = signal<number | null>(null);
   protected readonly searchQuery = signal('');
   protected readonly selectedGroup = signal('');
   protected readonly selectedStatus = signal('');
   protected readonly sortOrder = signal<EmployeeSortOrder>('record-desc');
+  protected readonly pageSize = signal(10);
   protected readonly currentPage = signal(1);
 
   protected readonly filteredEmployees = computed(() => {
@@ -57,20 +71,29 @@ export class EmployeesPage {
   });
 
   protected readonly pageCount = computed(() =>
-    Math.max(1, Math.ceil(this.filteredEmployees().length / this.pageSize)),
+    Math.max(1, Math.ceil(this.filteredEmployees().length / this.pageSize())),
   );
   protected readonly pageNumbers = computed(() =>
     Array.from({ length: this.pageCount() }, (_, index) => index + 1),
   );
+  protected readonly hasActiveFilters = computed(
+    () =>
+      this.searchQuery().trim().length > 0 ||
+      this.selectedGroup().length > 0 ||
+      this.selectedStatus().length > 0 ||
+      this.sortOrder() !== 'record-desc',
+  );
   protected readonly employeesOnPage = computed(() => {
-    const startIndex = (this.currentPage() - 1) * this.pageSize;
-    return this.filteredEmployees().slice(startIndex, startIndex + this.pageSize);
+    const startIndex = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredEmployees().slice(startIndex, startIndex + this.pageSize());
   });
   protected readonly rangeStart = computed(() =>
-    this.filteredEmployees().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1,
+    this.filteredEmployees().length === 0
+      ? 0
+      : (this.currentPage() - 1) * this.pageSize() + 1,
   );
   protected readonly rangeEnd = computed(() =>
-    Math.min(this.currentPage() * this.pageSize, this.filteredEmployees().length),
+    Math.min(this.currentPage() * this.pageSize(), this.filteredEmployees().length),
   );
 
   toggleActionMenu(employeeId: number): void {
@@ -85,34 +108,49 @@ export class EmployeesPage {
     }
   }
 
-  updateGroup(event: Event): void {
-    const select = event.target;
-    if (select instanceof HTMLSelectElement) {
-      this.selectedGroup.set(select.value);
-      this.currentPage.set(1);
-    }
+  selectGroup(group: string): void {
+    this.selectedGroup.set(group);
+    this.currentPage.set(1);
   }
 
-  updateStatus(event: Event): void {
-    const select = event.target;
-    if (select instanceof HTMLSelectElement) {
-      this.selectedStatus.set(select.value);
-      this.currentPage.set(1);
-    }
+  selectStatus(status: string): void {
+    this.selectedStatus.set(status);
+    this.currentPage.set(1);
   }
 
-  updateSortOrder(event: Event): void {
+  updatePageSize(event: Event): void {
     const select = event.target;
     if (!(select instanceof HTMLSelectElement)) {
       return;
     }
 
     switch (select.value) {
+      case '5':
+        this.pageSize.set(5);
+        break;
+      case '10':
+        this.pageSize.set(10);
+        break;
+      case '25':
+        this.pageSize.set(25);
+        break;
+      case '50':
+        this.pageSize.set(50);
+        break;
+      default:
+        return;
+    }
+
+    this.currentPage.set(1);
+  }
+
+  selectSortOrder(sortOrder: string): void {
+    switch (sortOrder) {
       case 'record-asc':
       case 'record-desc':
       case 'name-asc':
       case 'name-desc':
-        this.sortOrder.set(select.value);
+        this.sortOrder.set(sortOrder);
         this.currentPage.set(1);
         break;
     }
@@ -120,6 +158,14 @@ export class EmployeesPage {
 
   goToPage(page: number): void {
     this.currentPage.set(Math.min(Math.max(page, 1), this.pageCount()));
+  }
+
+  resetFilters(): void {
+    this.searchQuery.set('');
+    this.selectedGroup.set('');
+    this.selectedStatus.set('');
+    this.sortOrder.set('record-desc');
+    this.currentPage.set(1);
   }
 
   private employeeName(employee: (typeof employees)[number]): string {
