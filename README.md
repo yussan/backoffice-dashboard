@@ -3,6 +3,47 @@
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 All of this data in this project is dummy data for demo, no data insert / update.
 
+## How To Run
+
+Make sure node version as requrements Node v26.0.0
+
+Install all deps
+```bash
+npm install
+```
+
+To start a local development server, run:
+
+```bash
+npm run start
+```
+
+Dummy account
+- username: admin
+- password: Admin@123
+
+Run on port `4200`
+
+## Directory Structure
+
+```text
+.
+├── public/                 # Static assets
+├── src/
+│   ├── app/
+│   │   ├── features/
+│   │   │   ├── auth/       # Login and authentication
+│   │   │   └── employees/  # Employee list, detail, and forms
+│   │   ├── shared/
+│   │   │   └── components/ # Reusable UI components
+│   │   ├── app.routes.ts
+│   │   └── app.routes.server.ts
+│   ├── main.ts
+│   └── styles.css
+├── package.json
+└── README.md
+```
+
 ## Development server
 
 To start a local development server, run:
