@@ -37,29 +37,29 @@
         <label class="relative block">
           <span class="sr-only">Search employees</span>
           <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input type="search" placeholder="Search employee..." class="h-10 w-full rounded-md border border-slate-200 pl-9 pr-3 text-xs outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+          <input type="search" placeholder="Search employee..." (input)="updateSearch($event)" class="h-10 w-full rounded-md border border-slate-200 pl-9 pr-3 text-xs outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
         </label>
         <label>
           <span class="sr-only">Filter by group</span>
-          <select class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none focus:border-blue-400">
+          <select (change)="updateGroup($event)" class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none focus:border-blue-400">
             <option value="">All groups</option>
             @for (group of groups; track group) { <option [value]="group">{{ group }}</option> }
           </select>
         </label>
         <label>
           <span class="sr-only">Filter by status</span>
-          <select class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none focus:border-blue-400">
+          <select (change)="updateStatus($event)" class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none focus:border-blue-400">
             <option value="">All status</option>
             @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
           </select>
         </label>
         <label>
           <span class="sr-only">Sort employees</span>
-          <select class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none focus:border-blue-400">
-            <option>Created: newest first</option>
-            <option>Created: oldest first</option>
-            <option>Name: A-Z</option>
-            <option>Name: Z-A</option>
+          <select [value]="sortOrder()" (change)="updateSortOrder($event)" class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none focus:border-blue-400">
+            <option value="record-desc">Record: newest first</option>
+            <option value="record-asc">Record: oldest first</option>
+            <option value="name-asc">Name: A-Z</option>
+            <option value="name-desc">Name: Z-A</option>
           </select>
         </label>
       </div>
@@ -72,12 +72,12 @@
               <th class="px-4 py-3">Group</th>
               <th class="px-4 py-3">Status</th>
               <th class="px-4 py-3">Salary</th>
-              <th class="px-4 py-3">Created</th>
+              <th class="px-4 py-3">Birth date</th>
               <th class="px-5 py-3 text-right">Action</th>
             </tr>
           </thead>
           <tbody tableBody>
-            @for (employee of employees(); track employee.username) {
+            @for (employee of employeesOnPage(); track employee.id) {
               <tr class="border-b border-slate-100 text-xs last:border-0 hover:bg-blue-50/30">
                 <td class="px-5 py-3.5">
                   <div class="flex items-center gap-3">
@@ -142,20 +142,37 @@
                   </div>
                 </td>
               </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">
+                  No employees match these filters.
+                </td>
+              </tr>
             }
           </tbody>
       </app-data-table>
 
       <div class="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-[11px] text-slate-500">Showing <span class="font-semibold text-slate-700">1-10</span> of <span class="font-semibold text-slate-700">{{ totalEmployees }}</span> employees</p>
+        <p class="text-[11px] text-slate-500">
+          Showing <span class="font-semibold text-slate-700">{{ rangeStart() }}-{{ rangeEnd() }}</span>
+          of <span class="font-semibold text-slate-700">{{ filteredEmployees().length }}</span> employees
+        </p>
         <nav class="flex items-center gap-1" aria-label="Pagination">
-          <button type="button" class="h-8 w-8 rounded-md border border-slate-200 text-slate-400" aria-label="Previous page">&lsaquo;</button>
-          <button type="button" class="h-8 w-8 rounded-md bg-blue-600 text-[11px] font-semibold text-white">1</button>
-          <button type="button" class="h-8 w-8 rounded-md text-[11px] text-slate-500 hover:bg-slate-100">2</button>
-          <button type="button" class="h-8 w-8 rounded-md text-[11px] text-slate-500 hover:bg-slate-100">3</button>
-          <span class="px-1 text-xs text-slate-400">...</span>
-          <button type="button" class="h-8 w-8 rounded-md text-[11px] text-slate-500 hover:bg-slate-100">10</button>
-          <button type="button" class="h-8 w-8 rounded-md border border-slate-200 text-slate-500" aria-label="Next page">&rsaquo;</button>
+          <button type="button" (click)="goToPage(currentPage() - 1)" [disabled]="currentPage() === 1" class="h-8 w-8 rounded-md border border-slate-200 text-slate-500 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous page">&lsaquo;</button>
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              (click)="goToPage(page)"
+              [attr.aria-current]="currentPage() === page ? 'page' : null"
+              [class.bg-blue-600]="currentPage() === page"
+              [class.font-semibold]="currentPage() === page"
+              [class.text-white]="currentPage() === page"
+              class="h-8 min-w-8 rounded-md px-2 text-[11px] text-slate-500 hover:bg-slate-100"
+            >
+              {{ page }}
+            </button>
+          }
+          <button type="button" (click)="goToPage(currentPage() + 1)" [disabled]="currentPage() === pageCount()" class="h-8 w-8 rounded-md border border-slate-200 text-slate-500 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next page">&rsaquo;</button>
         </nav>
       </div>
     </section>
