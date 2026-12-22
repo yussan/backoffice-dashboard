@@ -3,7 +3,7 @@
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 All of this data in this project is dummy data for demo, no data insert / update.
 
-![preview app](https://raw.githubusercontent.com/yussan/backoffice-dashboard/refs/heads/main/public/images/preview - login page.png)
+![preview app]("https://raw.githubusercontent.com/yussan/backoffice-dashboard/refs/heads/main/public/images/preview - login page.png")
 
 ## Demo
 
