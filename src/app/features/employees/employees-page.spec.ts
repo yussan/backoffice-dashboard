@@ -3,6 +3,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
 import { EmployeeDetailPage } from './employee-detail-page';
 import { EmployeesPage } from './employees-page';
+import { ToastService } from '../../shared/components/toast/toast.service';
 
 describe('EmployeesPage', () => {
   beforeEach(async () => {
@@ -219,5 +220,56 @@ describe('EmployeesPage', () => {
     ).toBe('');
     expect(fixture.nativeElement.textContent).toContain('Showing 1-10 of 100 employees');
     expect(fixture.nativeElement.textContent).not.toContain('Reset filters');
+  });
+
+  it('shows a warning toast when unavailable header features are clicked', () => {
+    const fixture = TestBed.createComponent(EmployeesPage);
+    const toastService = TestBed.inject(ToastService);
+    fixture.detectChanges();
+
+    const buttons = fixture.nativeElement.querySelectorAll('nav button');
+    const notificationButton = fixture.nativeElement.querySelector(
+      'button[aria-label="Notifications"]',
+    ) as HTMLButtonElement;
+
+    (buttons[0] as HTMLButtonElement).click();
+    expect(toastService.currentToast()).toEqual(
+      expect.objectContaining({
+        message: 'Feature is on Development',
+        type: 'warning',
+      }),
+    );
+
+    (buttons[1] as HTMLButtonElement).click();
+    expect(toastService.currentToast()?.type).toBe('warning');
+
+    notificationButton.click();
+    expect(toastService.currentToast()?.type).toBe('warning');
+    toastService.dismiss();
+  });
+
+  it('shows an error toast when the delete action is clicked', () => {
+    const fixture = TestBed.createComponent(EmployeesPage);
+    const toastService = TestBed.inject(ToastService);
+    fixture.detectChanges();
+
+    const actionButton = fixture.nativeElement.querySelector(
+      'button[aria-label^="Actions for"]',
+    ) as HTMLButtonElement;
+    actionButton.click();
+    fixture.detectChanges();
+
+    const deleteButton = fixture.nativeElement.querySelector(
+      '[role="menu"] button[role="menuitem"]',
+    ) as HTMLButtonElement;
+    deleteButton.click();
+    fixture.detectChanges();
+
+    expect(toastService.currentToast()?.message).toBe(
+      'General Error, Please Wait a Moment',
+    );
+    expect(toastService.currentToast()?.type).toBe('error');
+    expect(actionButton.getAttribute('aria-expanded')).toBe('false');
+    toastService.dismiss();
   });
 });

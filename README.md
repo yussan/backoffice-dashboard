@@ -65,7 +65,7 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 - [x] Employee list sorting
 - [x] Employee list searching with at least 2 parameters using AND logic
 - [x] Add Employee button on Employee List page navigating to Add Employee page
-- [ ] Edit and Delete dummy action buttons with colored notifications (Edit = yellow, Delete = red)
+- [x] Edit and Delete dummy action buttons with colored notifications (Edit = yellow, Delete = red)
 - [x] Add Employee page with all fields mandatory (prevent save if any field is empty)
 - [x] `birthDate` datetime picker that disallows dates after today
 - [x] `email` field with email format validation
@@ -74,8 +74,8 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 - [x] Save and Cancel buttons on Add Employee page (Cancel returns to Employee List)
 - [x] Employee Detail page displaying formatted values (e.g. `basicSalary` as `Rp. xx.xxx,xx`)
 - [x] OK button on Employee Detail page navigating back to Employee List while preserving previous search state
-- [ ] Upload source code to a public repository (do not include the word "mandiri")
-- [ ] Write `README.md` explaining environment and how to run the app
+- [x] Upload source code to a public repository (do not include the word "mandiri")
+- [x] Write `README.md` explaining environment and how to run the app
 
 ## Additional Resources
 

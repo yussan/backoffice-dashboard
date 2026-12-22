@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { DataTable } from '../../shared/components/data-table/data-table';
 import { FilterSelect, FilterSelectOption } from '../../shared/components/filter-select/filter-select';
+import { ToastService } from '../../shared/components/toast/toast.service';
 import { AuthService } from '../auth/auth.service';
 import { employeeGroups, employees, employeeStatuses } from './employee-data';
 
@@ -15,6 +16,7 @@ type EmployeeSortOrder = 'record-asc' | 'record-desc' | 'name-asc' | 'name-desc'
 })
 export class EmployeesPage {
   private readonly authService = inject(AuthService);
+  private readonly toastService = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -244,6 +246,15 @@ export class EmployeesPage {
   logout(): void {
     this.authService.logout();
     void this.router.navigateByUrl('/');
+  }
+
+  showDevelopmentNotice(): void {
+    this.toastService.show('Feature is on Development', 'warning');
+  }
+
+  showDeleteError(): void {
+    this.openActionMenuId.set(null);
+    this.toastService.show('General Error, Please Wait a Moment', 'error');
   }
 
   formatSalary(salary: number): string {
