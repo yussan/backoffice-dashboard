@@ -7,7 +7,7 @@ All of this data in this project is dummy data for demo, no data insert / update
 
 ## Demo
 
-Test on Vercel [https://backoffice-dashboard-yussan.vercel.app/](https://backoffice-dashboard-yussan.vercel.app/) or run localy
+![preview app](https://raw.githubusercontent.com/yussan/backoffice-dashboard/refs/heads/main/public/images/preview%20-%20login%20page.png)
 
 Dummy account
 - username: admin
