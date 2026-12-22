@@ -1,7 +1,7 @@
 import { Component, forwardRef, input } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-type TextInputType = 'text' | 'email' | 'date' | 'number';
+type TextInputType = 'text' | 'email' | 'password' | 'date' | 'number';
 
 @Component({
   selector: 'app-text-input',
@@ -24,6 +24,7 @@ export class TextInput implements ControlValueAccessor {
   readonly step = input<number | 'any' | undefined>(undefined);
   readonly invalid = input(false);
   readonly describedBy = input<string | undefined>(undefined);
+  readonly hasAction = input(false);
 
   protected value = '';
   protected disabled = false;

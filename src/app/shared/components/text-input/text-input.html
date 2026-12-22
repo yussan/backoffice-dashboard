@@ -1,17 +1,21 @@
-<input
-  [id]="id()"
-  [type]="type()"
-  [value]="value"
-  [disabled]="disabled"
-  [placeholder]="placeholder()"
-  [attr.autocomplete]="autocomplete() ?? null"
-  [attr.min]="min() ?? null"
-  [attr.max]="max() ?? null"
-  [attr.step]="step() ?? null"
-  [attr.aria-invalid]="invalid() ? 'true' : null"
-  [attr.aria-describedby]="describedBy() ?? null"
-  (input)="handleInput($event)"
-  (blur)="markTouched()"
-  class="h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
-  [class.border-red-400]="invalid()"
-/>
+<div class="relative">
+  <input
+    [id]="id()"
+    [type]="type()"
+    [value]="value"
+    [disabled]="disabled"
+    [placeholder]="placeholder()"
+    [attr.autocomplete]="autocomplete() ?? null"
+    [attr.min]="min() ?? null"
+    [attr.max]="max() ?? null"
+    [attr.step]="step() ?? null"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="describedBy() ?? null"
+    (input)="handleInput($event)"
+    (blur)="markTouched()"
+    class="h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+    [class.border-red-400]="invalid()"
+    [class.pr-10]="hasAction()"
+  />
+  <ng-content select="[inputAction]"></ng-content>
+</div>

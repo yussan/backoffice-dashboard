@@ -11,4 +11,5 @@ export class Button {
   readonly type = input<ButtonType>('button');
   readonly variant = input<ButtonVariant>('primary');
   readonly disabled = input(false);
+  readonly fullWidth = input(false);
 }
