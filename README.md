@@ -3,6 +3,17 @@
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 All of this data in this project is dummy data for demo, no data insert / update.
 
+![preview app](https://raw.githubusercontent.com/yussan/backoffice-dashboard/refs/heads/main/public/images/preview - login page.png)
+
+## Demo
+
+Test on Vercel [https://backoffice-dashboard-yussan.vercel.app/](https://backoffice-dashboard-yussan.vercel.app/) or run localy
+
+Dummy account
+- username: admin
+- password: Admin@123
+
+
 ## How To Run
 
 Make sure node version as requrements Node v26.0.0
@@ -18,9 +29,7 @@ To start a local development server, run:
 npm run start
 ```
 
-Dummy account
-- username: admin
-- password: Admin@123
+
 
 Run on port `4200`
 
