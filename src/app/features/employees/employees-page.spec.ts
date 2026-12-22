@@ -1,5 +1,7 @@
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
+import { EmployeeDetailPage } from './employee-detail-page';
 import { EmployeesPage } from './employees-page';
 
 describe('EmployeesPage', () => {
@@ -8,6 +10,104 @@ describe('EmployeesPage', () => {
       imports: [EmployeesPage],
       providers: [provideRouter([])],
     }).compileComponents();
+  });
+
+  describe('EmployeesPage query parameters', () => {
+    beforeEach(async () => {
+      await TestBed.configureTestingModule({
+        providers: [
+          provideRouter([
+            { path: 'employees', component: EmployeesPage },
+            { path: 'employees/:id', component: EmployeeDetailPage },
+          ]),
+        ],
+      }).compileComponents();
+    });
+
+    it('restores and synchronizes filters, page, and page size with the URL', async () => {
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(
+        '/employees?search=olivia&sort=name-asc&page=2&limit=5',
+      );
+      harness.detectChanges();
+
+      const pageElement = harness.routeNativeElement;
+      const searchInput = pageElement?.querySelector<HTMLInputElement>(
+        'input[placeholder="Search employee..."]',
+      );
+      const pageSizeSelect = pageElement?.querySelector<HTMLSelectElement>(
+        'select[aria-label="Rows per page"]',
+      );
+      expect(searchInput?.value).toBe('olivia');
+      expect(pageSizeSelect?.value).toBe('5');
+      expect(pageElement?.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('2');
+      expect(pageElement?.textContent).toContain('Showing 6-7 of 7 employees');
+
+      const page = harness.routeDebugElement?.componentInstance as EmployeesPage;
+      page.goToPage(1);
+      await harness.fixture.whenStable();
+
+      const router = TestBed.inject(Router);
+      const queryParams = router.parseUrl(router.url).queryParams;
+      expect(queryParams['search']).toBe('olivia');
+      expect(queryParams['sort']).toBe('name-asc');
+      expect(queryParams['limit']).toBe('5');
+      expect(queryParams['page']).toBeUndefined();
+
+      page.selectGroup('Engineering');
+      page.selectStatus('Active');
+      await harness.fixture.whenStable();
+
+      const filteredParams = router.parseUrl(router.url).queryParams;
+      expect(filteredParams['group']).toBe('Engineering');
+      expect(filteredParams['status']).toBe('Active');
+
+      page.resetFilters();
+      await harness.fixture.whenStable();
+
+      const resetParams = router.parseUrl(router.url).queryParams;
+      expect(resetParams['search']).toBeUndefined();
+      expect(resetParams['group']).toBeUndefined();
+      expect(resetParams['status']).toBeUndefined();
+      expect(resetParams['sort']).toBeUndefined();
+    });
+
+    it('keeps the employee list query when opening details and returning', async () => {
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(
+        '/employees?search=olivia&sort=name-asc&page=2&limit=5',
+      );
+      harness.detectChanges();
+
+      const actionButton = harness.routeNativeElement?.querySelector<HTMLButtonElement>(
+        'button[aria-label^="Actions for"]',
+      );
+      actionButton?.click();
+      harness.detectChanges();
+
+      const detailLink = Array.from(
+        harness.routeNativeElement?.querySelectorAll<HTMLAnchorElement>(
+          'a[role="menuitem"]',
+        ) ?? [],
+      ).find((link) => link.textContent?.trim() === 'View details');
+      detailLink?.click();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+
+      const okButton = Array.from(
+        harness.routeNativeElement?.querySelectorAll<HTMLAnchorElement>('a') ?? [],
+      ).find((link) => link.textContent?.trim() === 'OK');
+      okButton?.click();
+      await harness.fixture.whenStable();
+
+      const router = TestBed.inject(Router);
+      const queryParams = router.parseUrl(router.url).queryParams;
+      expect(router.url.split('?')[0]).toBe('/employees');
+      expect(queryParams['search']).toBe('olivia');
+      expect(queryParams['sort']).toBe('name-asc');
+      expect(queryParams['page']).toBe('2');
+      expect(queryParams['limit']).toBe('5');
+    });
   });
 
   it('filters the list by group and status', () => {

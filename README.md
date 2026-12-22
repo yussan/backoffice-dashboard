@@ -71,9 +71,9 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 - [x] `email` field with email format validation
 - [x] `basicSalary` field restricted to numeric input
 - [x] `group` dropdown with search textbox above and 10 dummy group names
-- [ ] Save and Cancel buttons on Add Employee page (Cancel returns to Employee List)
+- [x] Save and Cancel buttons on Add Employee page (Cancel returns to Employee List)
 - [x] Employee Detail page displaying formatted values (e.g. `basicSalary` as `Rp. xx.xxx,xx`)
-- [ ] OK button on Employee Detail page navigating back to Employee List while preserving previous search state
+- [x] OK button on Employee Detail page navigating back to Employee List while preserving previous search state
 - [ ] Upload source code to a public repository (do not include the word "mandiri")
 - [ ] Write `README.md` explaining environment and how to run the app
 

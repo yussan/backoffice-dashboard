@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { DataTable } from '../../shared/components/data-table/data-table';
 import { FilterSelect, FilterSelectOption } from '../../shared/components/filter-select/filter-select';
 import { AuthService } from '../auth/auth.service';
@@ -14,7 +15,9 @@ type EmployeeSortOrder = 'record-asc' | 'record-desc' | 'name-asc' | 'name-desc'
 })
 export class EmployeesPage {
   private readonly authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly groupOptions: readonly FilterSelectOption[] = [
     { label: 'All groups', value: '' },
@@ -96,6 +99,12 @@ export class EmployeesPage {
     Math.min(this.currentPage() * this.pageSize(), this.filteredEmployees().length),
   );
 
+  constructor() {
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => this.restoreQueryState(params));
+  }
+
   toggleActionMenu(employeeId: number): void {
     this.openActionMenuId.update((openId) => openId === employeeId ? null : employeeId);
   }
@@ -105,17 +114,20 @@ export class EmployeesPage {
     if (input instanceof HTMLInputElement) {
       this.searchQuery.set(input.value);
       this.currentPage.set(1);
+      this.syncQueryParams();
     }
   }
 
   selectGroup(group: string): void {
     this.selectedGroup.set(group);
     this.currentPage.set(1);
+    this.syncQueryParams();
   }
 
   selectStatus(status: string): void {
     this.selectedStatus.set(status);
     this.currentPage.set(1);
+    this.syncQueryParams();
   }
 
   updatePageSize(event: Event): void {
@@ -142,6 +154,7 @@ export class EmployeesPage {
     }
 
     this.currentPage.set(1);
+    this.syncQueryParams();
   }
 
   selectSortOrder(sortOrder: string): void {
@@ -152,12 +165,67 @@ export class EmployeesPage {
       case 'name-desc':
         this.sortOrder.set(sortOrder);
         this.currentPage.set(1);
+        this.syncQueryParams();
         break;
     }
   }
 
   goToPage(page: number): void {
     this.currentPage.set(Math.min(Math.max(page, 1), this.pageCount()));
+    this.syncQueryParams();
+  }
+
+  private restoreQueryState(params: ParamMap): void {
+    this.searchQuery.set(params.get('search') ?? '');
+
+    const group = params.get('group') ?? '';
+    this.selectedGroup.set(
+      this.groupOptions.some((option) => option.value === group) ? group : '',
+    );
+
+    const status = params.get('status') ?? '';
+    this.selectedStatus.set(
+      this.statusOptions.some((option) => option.value === status) ? status : '',
+    );
+
+    const sortOrder = params.get('sort');
+    if (
+      sortOrder === 'record-asc' ||
+      sortOrder === 'record-desc' ||
+      sortOrder === 'name-asc' ||
+      sortOrder === 'name-desc'
+    ) {
+      this.sortOrder.set(sortOrder);
+    } else {
+      this.sortOrder.set('record-desc');
+    }
+
+    const requestedPageSize = Number(params.get('limit'));
+    this.pageSize.set(
+      this.pageSizeOptions.find((option) => option === requestedPageSize) ?? 10,
+    );
+
+    const requestedPage = Number(params.get('page'));
+    const validPage = Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? requestedPage
+      : 1;
+    this.currentPage.set(Math.min(validPage, this.pageCount()));
+  }
+
+  private syncQueryParams(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: this.searchQuery().trim() || null,
+        group: this.selectedGroup() || null,
+        status: this.selectedStatus() || null,
+        sort: this.sortOrder() === 'record-desc' ? null : this.sortOrder(),
+        page: this.currentPage() === 1 ? null : this.currentPage(),
+        limit: this.pageSize() === 10 ? null : this.pageSize(),
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   resetFilters(): void {
@@ -166,6 +234,7 @@ export class EmployeesPage {
     this.selectedStatus.set('');
     this.sortOrder.set('record-desc');
     this.currentPage.set(1);
+    this.syncQueryParams();
   }
 
   private employeeName(employee: (typeof employees)[number]): string {

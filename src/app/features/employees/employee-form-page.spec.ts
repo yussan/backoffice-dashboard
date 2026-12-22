@@ -1,5 +1,7 @@
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { ToastService } from '../../shared/components/toast/toast.service';
 import { EmployeeFormPage } from './employee-form-page';
 
 describe('EmployeeFormPage', () => {
@@ -21,9 +23,13 @@ describe('EmployeeFormPage', () => {
     expect(page.isFieldInvalid('email')).toBe(true);
   });
 
-  it('shows validation confirmation when all fields are valid', () => {
+  it('shows a success toast and redirects when all fields are valid', () => {
     const fixture = TestBed.createComponent(EmployeeFormPage);
     const page = fixture.componentInstance;
+    const toastService = TestBed.inject(ToastService);
+    const navigateSpy = vi
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
     page.employeeForm.setValue({
       username: 'jane.doe',
       firstName: 'Jane',
@@ -40,7 +46,10 @@ describe('EmployeeFormPage', () => {
     fixture.detectChanges();
 
     expect(page.employeeForm.valid).toBe(true);
-    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('Form is valid');
+    expect(toastService.currentToast()?.message).toBe('Success data saved');
+    expect(toastService.currentToast()?.type).toBe('default');
+    expect(navigateSpy).toHaveBeenCalledWith('/employees');
+    toastService.dismiss();
   });
 
   it('binds reusable text and number inputs to the form', () => {
@@ -62,5 +71,35 @@ describe('EmployeeFormPage', () => {
 
     expect(page.employeeForm.controls.username.value).toBe('jane.doe');
     expect(page.employeeForm.controls.basicSalary.value).toBe(6250000);
+  });
+
+  it('binds reusable filter selects to the group and status form controls', () => {
+    const fixture = TestBed.createComponent(EmployeeFormPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const selectOption = (label: string, optionsId: string): string => {
+      const selectButton = fixture.nativeElement.querySelector(
+        `button[aria-label="${label}"]`,
+      ) as HTMLButtonElement;
+      selectButton.click();
+      fixture.detectChanges();
+
+      const option = fixture.nativeElement.querySelector(
+        `#${optionsId} [role="option"]:nth-child(2)`,
+      ) as HTMLButtonElement;
+      const value = option.getAttribute('aria-label') ?? '';
+      option.click();
+      fixture.detectChanges();
+      return value;
+    };
+
+    const group = selectOption('Group', 'group-options');
+    const status = selectOption('Status', 'status-options');
+
+    expect(page.employeeForm.controls.group.value).toBe(group);
+    expect(page.employeeForm.controls.status.value).toBe(status);
+    expect(page.employeeForm.controls.group.dirty).toBe(true);
+    expect(page.employeeForm.controls.status.dirty).toBe(true);
   });
 });

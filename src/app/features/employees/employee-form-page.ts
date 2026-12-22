@@ -1,9 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Button } from '../../shared/components/button/button';
+import { FilterSelect, FilterSelectOption } from '../../shared/components/filter-select/filter-select';
 import { FormField } from '../../shared/components/form-field/form-field';
 import { TextInput } from '../../shared/components/text-input/text-input';
+import { ToastService } from '../../shared/components/toast/toast.service';
 import { employeeGroups, employees, employeeStatuses } from './employee-data';
 
 type EmployeeFormField =
@@ -19,22 +21,29 @@ type EmployeeFormField =
 
 @Component({
   selector: 'app-employee-form-page',
-  imports: [Button, FormField, ReactiveFormsModule, RouterLink, TextInput],
+  imports: [Button, FilterSelect, FormField, ReactiveFormsModule, RouterLink, TextInput],
   templateUrl: './employee-form-page.html',
 })
 export class EmployeeFormPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
   private readonly employeeId = Number(this.route.snapshot.paramMap.get('id'));
 
   protected readonly isEdit = this.route.snapshot.url.at(-1)?.path === 'edit';
   protected readonly employee = this.isEdit
     ? employees.find((item) => item.id === this.employeeId)
     : undefined;
-  protected readonly groups = employeeGroups;
-  protected readonly statuses = employeeStatuses;
+  protected readonly groupOptions: readonly FilterSelectOption[] = employeeGroups.map((group) => ({
+    label: group,
+    value: group,
+  }));
+  protected readonly statusOptions: readonly FilterSelectOption[] = employeeStatuses.map((status) => ({
+    label: status,
+    value: status,
+  }));
   protected readonly submitted = signal(false);
-  protected readonly showSuccessMessage = signal(false);
   protected readonly maxBirthDate = new Date().toISOString().slice(0, 10);
 
   readonly employeeForm = this.formBuilder.nonNullable.group({
@@ -60,15 +69,34 @@ export class EmployeeFormPage {
     return control.invalid && (control.touched || this.submitted());
   }
 
+  selectGroup(group: string): void {
+    const control = this.employeeForm.controls.group;
+    control.setValue(group);
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
+  selectStatus(status: string): void {
+    const selectedStatus = employeeStatuses.find((option) => option === status);
+    if (selectedStatus === undefined) {
+      throw new Error(`Unsupported employee status: ${status}`);
+    }
+
+    const control = this.employeeForm.controls.status;
+    control.setValue(selectedStatus);
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
   submit(): void {
     this.submitted.set(true);
-    this.showSuccessMessage.set(false);
     this.employeeForm.markAllAsTouched();
 
     if (this.employeeForm.invalid) {
       return;
     }
 
-    this.showSuccessMessage.set(true);
+    this.toastService.show('Success data saved');
+    void this.router.navigateByUrl('/employees');
   }
 }

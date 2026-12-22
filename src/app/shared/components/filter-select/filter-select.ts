@@ -20,6 +20,8 @@ export class FilterSelect {
   readonly placeholder = input.required<string>();
   readonly options = input.required<readonly FilterSelectOption[]>();
   readonly value = input('');
+  readonly invalid = input(false);
+  readonly describedBy = input<string | undefined>();
   readonly selectionChange = output<string>();
 
   protected readonly isOpen = signal(false);
