@@ -3,11 +3,9 @@
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 All of this data in this project is dummy data for demo, no data insert / update.
 
-![preview app]("https://raw.githubusercontent.com/yussan/backoffice-dashboard/refs/heads/main/public/images/preview - login page.png")
-
 ## Demo
 
-![preview app](https://raw.githubusercontent.com/yussan/backoffice-dashboard/refs/heads/main/public/images/preview%20-%20login%20page.png)
+![preview app](https://raw.githubusercontent.com/yussan/backoffice-dashboard/refs/heads/main/public/thumbnails/preview%20-%20login%20page.png)
 
 Dummy account
 - username: admin
